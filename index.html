@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HSR Boss & Gear Simulator — Bản Tổng Hợp Hoàn Chỉnh</title>
+    <style>
+        :root {
+            --bg-dark: #0f111a;
+            --panel-bg: #1a1d2d;
+            --border-color: #2e344e;
+            --accent-gold: #e2b86b;
+            --accent-blue: #4facfe;
+            --accent-purple: #b794f4;
+            --accent-green: #48bb78;
+            --accent-red: #f56565;
+            --text-main: #f0f2f8;
+            --text-muted: #949bb8;
+            --hp-color: #ff4d4f;
+            --toughness-color: #ffffff;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); margin: 0; padding: 16px; }
+
+        header {
+            text-align: center;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 12px;
+        }
+
+        header h1 { margin: 0; color: var(--accent-gold); font-size: 22px; letter-spacing: 1px; }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1.15fr 1.25fr 1.05fr;
+            gap: 16px;
+            max-width: 1540px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 1100px) { .container { grid-template-columns: 1fr; } }
+
+        .panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        .panel h2 {
+            margin-top: 0;
+            font-size: 13.5px;
+            color: var(--accent-blue);
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 6px;
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            background: var(--accent-green);
+            color: #111;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: bold;
+        }
+
+        .form-group { margin-bottom: 8px; }
+        .form-group label { display: block; font-size: 11.5px; color: var(--text-muted); margin-bottom: 3px; }
+
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 6px 8px;
+            background: #121420;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 13px;
+        }
+
+        select:focus, input:focus { outline: none; border-color: var(--accent-gold); }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+
+        .sync-bar {
+            background: #121420;
+            border: 1px solid #2b6cb0;
+            border-radius: 6px;
+            padding: 8px 10px;
+            margin-bottom: 10px;
+        }
+
+        .sync-row { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 4px; }
+        .sync-status { font-size: 11px; color: var(--accent-green); margin-top: 4px; }
+
+        .calc-stats-box {
+            background: #121420;
+            border: 1px solid var(--accent-gold);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+        }
+
+        .calc-stats-title { font-size: 11.5px; font-weight: bold; color: var(--accent-gold); margin-bottom: 6px; }
+        .stat-pill-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 12px; }
+        .stat-pill { background: #1b2033; padding: 5px 7px; border-radius: 4px; display: flex; justify-content: space-between; }
+        .stat-pill span { color: var(--text-muted); }
+
+        /* Boss Card */
+        .boss-card {
+            background: linear-gradient(145deg, #1e2235, #141724);
+            border: 1px solid var(--accent-gold);
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .boss-name { font-size: 17px; font-weight: bold; color: var(--accent-gold); margin-bottom: 3px; }
+        .boss-mode-tag { font-size: 11px; color: var(--accent-blue); margin-bottom: 6px; }
+
+        .boss-meta-grid {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .boss-meta-grid strong { color: #fff; }
+
+        .weakness-tags { display: flex; justify-content: center; gap: 5px; margin-bottom: 8px; flex-wrap: wrap; }
+        .tag { padding: 2px 7px; border-radius: 4px; font-size: 11px; font-weight: bold; background: #2b3048; }
+        .tag-weak { border: 1px solid #48bb78; color: #9ae6b4; }
+        .tag-res-high { border: 1px solid #f56565; color: #feb2b2; }
+
+        .bar-container {
+            background: #0b0d14;
+            border-radius: 6px;
+            height: 20px;
+            margin-bottom: 7px;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+
+        .bar-fill-toughness { background: var(--toughness-color); height: 100%; width: 100%; transition: width 0.3s ease; }
+        .bar-fill-hp { background: var(--hp-color); height: 100%; width: 100%; transition: width 0.3s ease; }
+        .bar-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 11.5px; font-weight: bold; color: #fff; text-shadow: 1px 1px 2px #000; white-space: nowrap; }
+        .bar-text-dark { color: #111; text-shadow: none; }
+
+        .turn-tracker {
+            background: #121420;
+            border: 1px solid var(--accent-purple);
+            border-radius: 6px;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .turn-tracker span { font-size: 12px; color: var(--text-muted); }
+        .turn-tracker strong { font-size: 14px; color: var(--accent-purple); }
+
+        .actions, .advance-actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 8px; }
+        .advance-actions { padding-top: 8px; border-top: 1px dashed var(--border-color); }
+
+        button {
+            padding: 9px 6px;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            color: #fff;
+            font-size: 12px;
+        }
+
+        button:hover { opacity: 0.9; }
+        .btn-sync { background: #2b6cb0; padding: 6px 12px; white-space: nowrap; }
+        .btn-basic { background: #3b425c; }
+        .btn-skill { background: #2b6cb0; }
+        .btn-ult { background: #c58f2b; color: #111; }
+        .btn-aa-100 { background: #6b46c1; }
+        .btn-aa-24 { background: #4c51bf; }
+        .btn-aa-custom { background: #3182ce; }
+        .btn-reset { background: #4a2525; width: 100%; margin-top: 10px; padding: 8px; }
+
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+        .summary-box { background: #121420; padding: 9px 10px; border-radius: 6px; border-left: 4px solid var(--accent-gold); }
+        .summary-box.av-box { border-left-color: var(--accent-blue); }
+        .summary-box span { display: block; font-size: 11px; color: var(--text-muted); }
+        .summary-box strong { font-size: 16px; color: var(--accent-gold); }
+        .summary-box.av-box strong { color: var(--accent-blue); }
+
+        .av-eval-card { background: #121420; border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; margin-bottom: 12px; }
+        .av-eval-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .cycle-badge { padding: 3px 8px; border-radius: 4px; font-size: 11.5px; font-weight: bold; background: var(--accent-green); color: #111; }
+        .av-progress-bg { background: #0b0d14; height: 9px; border-radius: 5px; overflow: hidden; margin: 6px 0; }
+        .av-progress-fill { height: 100%; background: linear-gradient(90deg, #4facfe, #00f2fe); width: 0%; transition: width 0.3s ease; }
+        .eval-note { font-size: 11.5px; color: var(--text-muted); line-height: 1.4; }
+
+        .combat-log { height: 280px; overflow-y: auto; background: #0b0d14; padding: 9px; border-radius: 6px; border: 1px solid var(--border-color); font-size: 12px; }
+        .log-entry { padding: 5px 7px; border-bottom: 1px solid #1c2033; line-height: 1.4; }
+        .dmg-crit { color: #ffcf4b; font-weight: bold; }
+        .dmg-normal { color: #a0aec0; }
+        .dmg-break { color: #63b3ed; font-weight: bold; }
+        .av-tag { color: #4facfe; font-weight: bold; }
+        .aa-tag { color: #b794f4; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>HONKAI: STAR RAIL — GEAR SANDBOX & ENDGAME BOSS SIMULATOR</h1>
+</header>
+
+<div class="container">
+    <!-- CỘT 1: GIẢ LẬP TRANG BỊ CHƯA CÓ -->
+    <div class="panel">
+        <h2>
+            <span>1. Giả Lập Trang Bị (Gear Sandbox)</span>
+            <span class="badge" style="background: var(--accent-gold);">SANDBOX</span>
+        </h2>
+        
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Nhân Vật Cơ Bản (Lv.80)</label>
+                <select id="charSelect" onchange="recalculateGear()">
+                    <option value="acheron">Acheron (Lôi - Base ATK 698)</option>
+                    <option value="feixiao">Feixiao (Phong - Base ATK 601)</option>
+                    <option value="firefly">Firefly (Hỏa - Base ATK 523)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Nón Ánh Sáng + Tích Tầng</label>
+                <select id="lcSelect" onchange="recalculateGear()">
+                    <option value="acheron_s1">Dọc Theo Bờ Biển (S1 - +36% CD, +48% DMG)</option>
+                    <option value="acheron_s5">Dọc Theo Bờ Biển (S5 - +60% CD, +80% DMG)</option>
+                    <option value="feixiao_s1">Tôi Sẽ Đi Săn (S1 - +15% CR, +54% Bỏ qua Thủ)</option>
+                    <option value="firefly_s1">Nơi Giấc Mơ Tìm Về (S1 - +60% BE, +24% DMG)</option>
+                    <option value="f2p_s5">Nón 4 Sao / Herta (S5 - Tiêu chuẩn)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Bộ 4 Di Vật (4-Pc Relic)</label>
+                <select id="relicSet" onchange="recalculateGear()">
+                    <option value="pioneer">Tiên Phong Nước Chết (+12% DMG, +4% CR, +24% CD)</option>
+                    <option value="valorous">Dũng Khí Ngút Trời (+12% ATK, +6% CR, +36% Ult)</option>
+                    <option value="iron">Thiết Kỵ Tai Họa (+16% BE, Bỏ qua 25% Thủ)</option>
+                    <option value="eagle">Chim Ưng Ranh Giới (+10% Phong, +25% AA sau Ult)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Bộ 2 Vị Diện (2-Pc Planar)</label>
+                <select id="planarSet" onchange="recalculateGear()">
+                    <option value="izumo">Izumo Hiện Thế (+12% ATK, +12% CR)</option>
+                    <option value="duran">Duran Vương Triều (+25% DMG, +25% CD)</option>
+                    <option value="kalpagni">Cung Điện Rèn Đúc (+6% SPD, +40% BE)</option>
+                    <option value="rutilant">Đấu Trường Ngôi Sao (+8% CR, +20% Basic/Skill)</option>
+                </select>
+            </div>
+        </div>
+
+        <h2>2. Dòng Chính & Roll Dòng Phụ</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Thân (Áo)</label>
+                <select id="mainBody" onchange="recalculateGear()">
+                    <option value="cr">Tỷ Lệ Bạo Kích (+32.4% CR)</option>
+                    <option value="cd">Sát Thương Bạo Kích (+64.8% CD)</option>
+                    <option value="atk">Tấn Công (+43.2% ATK)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Chân (Giày)</label>
+                <select id="mainFeet" onchange="recalculateGear()">
+                    <option value="spd">Tốc Độ (+25 SPD)</option>
+                    <option value="atk">Tấn Công (+43.2% ATK)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Quả Cầu Vị Diện</label>
+                <select id="mainSphere" onchange="recalculateGear()">
+                    <option value="dmg">Tăng ST Nguyên Tố (+38.8% DMG)</option>
+                    <option value="atk">Tấn Công (+43.2% ATK)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Dây Liên Kết</label>
+                <select id="mainRope" onchange="recalculateGear()">
+                    <option value="atk">Tấn Công (+43.2% ATK)</option>
+                    <option value="be">Tấn Công Kích Phá (+64.8% BE)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div class="form-group">
+                <label>Roll CR (~2.9%)</label>
+                <input type="number" id="subCr" value="10" min="0" max="30" onchange="recalculateGear()">
+            </div>
+            <div class="form-group">
+                <label>Roll CD (~5.8%)</label>
+                <input type="number" id="subCd" value="12" min="0" max="30" onchange="recalculateGear()">
+            </div>
+            <div class="form-group">
+                <label>Roll SPD (~2.3)</label>
+                <input type="number" id="subSpd" value="6" min="0" max="25" onchange="recalculateGear()">
+            </div>
+            <div class="form-group">
+                <label>Roll ATK% (~3.8%)</label>
+                <input type="number" id="subAtk" value="6" min="0" max="25" onchange="recalculateGear()">
+            </div>
+            <div class="form-group">
+                <label>Roll BE (~5.8%)</label>
+                <input type="number" id="subBe" value="4" min="0" max="30" onchange="recalculateGear()">
+            </div>
+            <div class="form-group">
+                <label>Giảm Thủ Hỗ Trợ (%)</label>
+                <input type="number" id="extDefShred" value="20" min="0" max="100" onchange="recalculateGear()">
+            </div>
+        </div>
+
+        <div class="calc-stats-box">
+            <div class="calc-stats-title">Chỉ Số Thực Chiến Sau Khi Mặc Đồ:</div>
+            <div class="stat-pill-grid">
+                <div class="stat-pill"><span>ATK:</span><strong id="dispAtk">0</strong></div>
+                <div class="stat-pill"><span>SPD:</span><strong id="dispSpd">0</strong></div>
+                <div class="stat-pill"><span>CR:</span><strong id="dispCr">0%</strong></div>
+                <div class="stat-pill"><span>CD:</span><strong id="dispCd">0%</strong></div>
+                <div class="stat-pill"><span>DMG%:</span><strong id="dispDmg">0%</strong></div>
+                <div class="stat-pill"><span>BE%:</span><strong id="dispBe">0%</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CỘT 2: ĐỒNG BỘ BOSS & CHIẾN ĐẤU -->
+    <div class="panel">
+        <h2>
+            <span>3. Dữ Liệu Boss (Auto-Sync)</span>
+            <span class="badge" id="syncBadge">READY</span>
+        </h2>
+
+        <div class="sync-bar">
+            <label style="font-size: 11px; color: var(--accent-blue); font-weight: bold;">
+                Link bosses.json (Từ GitHub Actions hoặc Kho Dữ Liệu Mở):
+            </label>
+            <div class="sync-row">
+                <input type="text" id="bossFeedUrl" value="./bosses.json" placeholder="Dán link githubusercontent.com">
+                <button class="btn-sync" onclick="syncBossesFromRemote()">Đồng Bộ</button>
+            </div>
+            <div class="sync-status" id="syncStatus">Đang tải danh sách Boss...</div>
+        </div>
+
+        <div class="form-group">
+            <label>Chọn Boss Endgame (MoC / Pure Fiction / Apocalyptic Shadow)</label>
+            <select id="bossSelect" onchange="initBoss()"></select>
+        </div>
+
+        <div class="boss-card">
+            <div class="boss-name" id="bossTitle">Đang tải Boss...</div>
+            <div class="boss-mode-tag" id="bossModeTag">MoC 12</div>
+            <div class="boss-meta-grid">
+                <span>Tốc độ Boss: <strong id="bossSpd">158.4</strong></span>
+                <span>Kháng Hiệu Ứng: <strong id="bossEffRes">40%</strong></span>
+                <span>Kháng hệ đang đánh: <strong id="bossCurrentElRes">0%</strong></span>
+            </div>
+            <div class="weakness-tags" id="bossWeaknesses"></div>
+
+            <div class="bar-container">
+                <div class="bar-fill-toughness" id="toughnessBar"></div>
+                <div class="bar-text bar-text-dark" id="toughnessText">Sức Bền: 160 / 160</div>
+            </div>
+
+            <div class="bar-container">
+                <div class="bar-fill-hp" id="hpBar"></div>
+                <div class="bar-text" id="hpText">HP: 2,850,000 / 2,850,000</div>
+            </div>
+            <div id="bossStatus" style="font-size: 11.5px; color: #63b3ed; margin-top: 4px;">Trạng thái: Bình thường (Giảm 10% ST nhận vào)</div>
+        </div>
+
+        <h2>4. Bảng Điều Khiển Kỹ Năng & Kéo Lượt</h2>
+        <div class="turn-tracker">
+            <span>AV chờ tới lượt đánh kế tiếp:</span>
+            <strong id="nextTurnAvDisplay">74.6 AV</strong>
+        </div>
+
+        <div class="grid-3">
+            <div class="form-group">
+                <label>Đánh Thường (%)</label>
+                <input type="number" id="multBasic" value="100">
+            </div>
+            <div class="form-group">
+                <label>Chiến Kỹ (%)</label>
+                <input type="number" id="multSkill" value="160">
+            </div>
+            <div class="form-group">
+                <label>Tuyệt Kỹ (%)</label>
+                <input type="number" id="multUlt" value="372">
+            </div>
+        </div>
+
+        <div class="actions">
+            <button class="btn-basic" onclick="attack('basic')">Đánh Thường<br><small id="avCostBasic">+74.6 AV</small></button>
+            <button class="btn-skill" onclick="attack('skill')">Chiến Kỹ<br><small id="avCostSkill">+74.6 AV</small></button>
+            <button class="btn-ult" onclick="attack('ult')">Tuyệt Kỹ<br><small>0 AV (Chen lượt)</small></button>
+        </div>
+
+        <div class="advance-actions">
+            <button class="btn-aa-100" onclick="applyActionAdvance(100, 'Sunday / Bronya / Robin')">Kéo 100% Lượt<br><small>Sunday / Bronya</small></button>
+            <button class="btn-aa-24" onclick="applyActionAdvance(24, 'Múa! Múa! Múa! S5')">Kéo 24% Lượt<br><small>Múa! Múa! Múa! S5</small></button>
+            <button class="btn-aa-custom" onclick="applyActionAdvance(50, 'Sparkle / Hỗ trợ 50%')">Kéo 50% Lượt<br><small>Sparkle / Hỗ trợ</small></button>
+        </div>
+
+        <button class="btn-reset" onclick="initBoss()">Hồi Sinh Boss & Đặt Lại AV</button>
+    </div>
+
+    <!-- CỘT 3: ĐÁNH GIÁ AV & NHẬT KÝ SÁT THƯƠNG -->
+    <div class="panel">
+        <h2>5. Đánh Giá Hiệu Suất & AV</h2>
+        
+        <div class="summary-grid">
+            <div class="summary-box">
+                <span>Tổng Sát Thương</span>
+                <strong id="totalDmg">0</strong>
+            </div>
+            <div class="summary-box av-box">
+                <span>Tổng AV Tiêu Hao</span>
+                <strong id="totalAv">0.0 AV</strong>
+            </div>
+            <div class="summary-box">
+                <span>Sát Thương / 1 AV (DPAV)</span>
+                <strong id="dpav">0</strong>
+            </div>
+            <div class="summary-box av-box">
+                <span>Số Lượt Hành Động</span>
+                <strong id="actionCount">0</strong>
+            </div>
+        </div>
+
+        <div class="av-eval-card">
+            <div class="av-eval-header">
+                <span style="font-size: 12.5px; font-weight: bold;">Tiến Độ Vòng (MoC Cycle)</span>
+                <span class="cycle-badge" id="cycleBadge">0-Cycle (0 / 150 AV)</span>
+            </div>
+            <div class="av-progress-bg">
+                <div class="av-progress-fill" id="avProgressBar"></div>
+            </div>
+            <div class="eval-note" id="avEvalText">
+                Chưa tiêu hao AV. Mốc 0-Cycle cho phép tối đa 150 AV.
+            </div>
+        </div>
+
+        <h2>Nhật Ký Chiến Đấu (Combat Log)</h2>
+        <div class="combat-log" id="combatLog">
+            <div class="log-entry" style="color: var(--text-muted);">Hệ thống sẵn sàng. Chọn Boss và bấm kỹ năng để test...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const FALLBACK_BOSSES = [
+        {
+            id: "flame_reaver",
+            name: "Đao Phủ Hắc Triều (Flame Reaver)",
+            mode: "MoC 12 — Nửa Trên",
+            level: 95,
+            maxHp: 2850000,
+            spd: 158.4,
+            maxToughness: 160,
+            effectRes: 40,
+            weaknesses: ["Ice", "Lightning", "Quantum"],
+            elementalRes: { Physical: 20, Fire: 20, Ice: 0, Lightning: 0, Wind: 20, Quantum: 0, Imaginary: 40 }
+        },
+        {
+            id: "nikador",
+            name: "Thiên Phạt Chi Mâu - Nikador",
+            mode: "MoC 12 — Nửa Dưới",
+            level: 95,
+            maxHp: 3200000,
+            spd: 174.2,
+            maxToughness: 180,
+            effectRes: 40,
+            weaknesses: ["Lightning", "Quantum", "Imaginary"],
+            elementalRes: { Physical: 40, Fire: 20, Ice: 20, Lightning: 0, Wind: 20, Quantum: 0, Imaginary: 0 }
+        },
+        {
+            id: "hoolay",
+            name: "Chiến Thủ Borisin - Hoolay",
+            mode: "MoC 12 — Nửa Dưới",
+            level: 95,
+            maxHp: 2400000,
+            spd: 211.2,
+            maxToughness: 180,
+            effectRes: 40,
+            weaknesses: ["Fire", "Wind", "Physical"],
+            elementalRes: { Physical: 0, Fire: 0, Ice: 20, Lightning: 40, Wind: 0, Quantum: 20, Imaginary: 20 }
+        }
+    ];
+
+    let BOSS_LIST = [...FALLBACK_BOSSES];
+
+    async function syncBossesFromRemote() {
+        const url = document.getElementById("bossFeedUrl").value.trim();
+        const statusEl = document.getElementById("syncStatus");
+        const badgeEl = document.getElementById("syncBadge");
+
+        if (!url) return;
+        statusEl.style.color = "#ecc94b";
+        statusEl.innerText = "⏳ Đang đồng bộ dữ liệu Boss...";
+
+        try {
+            const response = await fetch(url, { cache: "no-store" });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+
+            if (Array.isArray(data) && data.length > 0) {
+                BOSS_LIST = data;
+                localStorage.setItem("hsr_bosses_v2", JSON.stringify(BOSS_LIST));
+                populateBossDropdown();
+                initBoss();
+                badgeEl.innerText = "SYNCED";
+                badgeEl.style.background = "#48bb78";
+                statusEl.style.color = "#48bb78";
+                statusEl.innerText = `✅ Đã nạp ${BOSS_LIST.length} Boss mới nhất lúc ${new Date().toLocaleTimeString("vi-VN")}.`;
+            } else {
+                throw new Error("Dữ liệu JSON không hợp lệ");
+            }
+        } catch (err) {
+            const cached = localStorage.getItem("hsr_bosses_v2");
+            if (cached) BOSS_LIST = JSON.parse(cached);
+            populateBossDropdown();
+            initBoss();
+            badgeEl.innerText = "LOCAL";
+            badgeEl.style.background = "#ecc94b";
+            statusEl.style.color = "#ecc94b";
+            statusEl.innerText = `ℹ️ Đang dùng danh sách Boss tích hợp sẵn (${BOSS_LIST.length} Boss).`;
+        }
+    }
+
+    function populateBossDropdown() {
+        const select = document.getElementById("bossSelect");
+        select.innerHTML = "";
+        BOSS_LIST.forEach((b, idx) => {
+            const opt = document.createElement("option");
+            opt.value = idx;
+            opt.innerText = `[${b.mode}] ${b.name} — HP: ${b.maxHp.toLocaleString()}`;
+            select.appendChild(opt);
+        });
+    }
+
+    const CHAR_DATA = {
+        acheron: { name: "Acheron", element: "Lightning", baseAtk: 698, baseSpd: 101, traceAtkPct: 28, traceCd: 24, traceCr: 0, traceDmg: 8, traceBe: 0, multBasic: 100, multSkill: 160, multUlt: 372 },
+        feixiao: { name: "Feixiao", element: "Wind", baseAtk: 601, baseSpd: 112, traceAtkPct: 28, traceCd: 0, traceCr: 12, traceDmg: 0, traceBe: 0, multBasic: 100, multSkill: 200, multUlt: 700 },
+        firefly: { name: "Firefly", element: "Fire", baseAtk: 523, baseSpd: 104, traceAtkPct: 0, traceCd: 0, traceCr: 0, traceDmg: 0, traceBe: 37.3, multBasic: 100, multSkill: 200, multUlt: 400 }
+    };
+
+    const LC_DATA = {
+        acheron_s1: { baseAtk: 635, cr: 0, cd: 36, dmg: 48, defIgnore: 0, be: 0 },
+        acheron_s5: { baseAtk: 635, cr: 0, cd: 60, dmg: 80, defIgnore: 0, be: 0 },
+        feixiao_s1: { baseAtk: 635, cr: 15, cd: 0, dmg: 0, defIgnore: 54, be: 0 },
+        firefly_s1: { baseAtk: 476, cr: 0, cd: 0, dmg: 24, defIgnore: 0, be: 60 },
+        f2p_s5:     { baseAtk: 529, cr: 16, cd: 32, dmg: 24, defIgnore: 0, be: 0 }
+    };
+
+    let computedStats = { element: "Lightning", atk: 3500, spd: 134, cr: 75, cd: 200, dmgBonus: 50, be: 40, defIgnore: 20, resPen: 20, relicSet: "pioneer" };
+    let currentBoss = {};
+    let totalDamage = 0, totalActions = 0, totalAvUsed = 0, currentAvToNextTurn = 0, brokenTurns = 0, lastSelectedChar = "";
+
+    function recalculateGear() {
+        const charKey = document.getElementById("charSelect").value;
+        const char = CHAR_DATA[charKey];
+        const lc = LC_DATA[document.getElementById("lcSelect").value];
+        const relic = document.getElementById("relicSet").value;
+        const planar = document.getElementById("planarSet").value;
+
+        if (lastSelectedChar !== charKey) {
+            document.getElementById("multBasic").value = char.multBasic;
+            document.getElementById("multSkill").value = char.multSkill;
+            document.getElementById("multUlt").value = char.multUlt;
+            lastSelectedChar = charKey;
+        }
+
+        const mainBody = document.getElementById("mainBody").value;
+        const mainFeet = document.getElementById("mainFeet").value;
+        const mainSphere = document.getElementById("mainSphere").value;
+        const mainRope = document.getElementById("mainRope").value;
+
+        const subCr = parseFloat(document.getElementById("subCr").value) || 0;
+        const subCd = parseFloat(document.getElementById("subCd").value) || 0;
+        const subSpd = parseFloat(document.getElementById("subSpd").value) || 0;
+        const subAtk = parseFloat(document.getElementById("subAtk").value) || 0;
+        const subBe = parseFloat(document.getElementById("subBe").value) || 0;
+        const extDefShred = parseFloat(document.getElementById("extDefShred").value) || 0;
+
+        const totalBaseAtk = char.baseAtk + lc.baseAtk;
+        let pctAtk = char.traceAtkPct + (subAtk * 3.88);
+        if (mainBody === "atk") pctAtk += 43.2;
+        if (mainFeet === "atk") pctAtk += 43.2;
+        if (mainSphere === "atk") pctAtk += 43.2;
+        if (mainRope === "atk") pctAtk += 43.2;
+        if (relic === "valorous") pctAtk += 12;
+        if (planar === "izumo") pctAtk += 12;
+
+        const finalAtk = totalBaseAtk * (1 + pctAtk / 100) + 352;
+        let finalSpd = char.baseSpd + (subSpd * 2.3);
+        if (mainFeet === "spd") finalSpd += 25;
+        if (planar === "kalpagni") finalSpd += char.baseSpd * 0.06;
+
+        let finalCr = 5 + char.traceCr + lc.cr + (subCr * 2.91);
+        if (mainBody === "cr") finalCr += 32.4;
+        if (relic === "pioneer") finalCr += 4;
+        if (relic === "valorous") finalCr += 6;
+        if (planar === "izumo") finalCr += 12;
+        if (planar === "rutilant") finalCr += 8;
+
+        let finalCd = 50 + char.traceCd + lc.cd + (subCd * 5.83);
+        if (mainBody === "cd") finalCd += 64.8;
+        if (relic === "pioneer") finalCd += 24;
+        if (planar === "duran") finalCd += 25;
+
+        let finalDmg = char.traceDmg + lc.dmg;
+        if (mainSphere === "dmg") finalDmg += 38.8;
+        if (relic === "pioneer") finalDmg += 12;
+        if (relic === "eagle" && char.element === "Wind") finalDmg += 10;
+        if (planar === "duran") finalDmg += 25;
+        if (planar === "rutilant") finalDmg += 20;
+
+        let finalBe = char.traceBe + lc.be + (subBe * 5.83);
+        if (mainRope === "be") finalBe += 64.8;
+        if (relic === "iron") finalBe += 16;
+        if (planar === "kalpagni") finalBe += 40;
+
+        computedStats = {
+            element: char.element,
+            atk: finalAtk,
+            spd: finalSpd,
+            cr: Math.min(100, finalCr),
+            cd: finalCd,
+            dmgBonus: finalDmg,
+            be: finalBe,
+            defIgnore: lc.defIgnore + extDefShred,
+            resPen: charKey === "acheron" ? 20 : 0,
+            relicSet: relic
+        };
+
+        document.getElementById("dispAtk").innerText = Math.round(computedStats.atk);
+        document.getElementById("dispSpd").innerText = computedStats.spd.toFixed(1);
+        document.getElementById("dispCr").innerText = computedStats.cr.toFixed(1) + "%";
+        document.getElementById("dispCd").innerText = computedStats.cd.toFixed(1) + "%";
+        document.getElementById("dispDmg").innerText = computedStats.dmgBonus.toFixed(1) + "%";
+        document.getElementById("dispBe").innerText = computedStats.be.toFixed(1) + "%";
+
+        if (totalActions === 0) currentAvToNextTurn = 10000 / computedStats.spd;
+        updateUI();
+    }
+
+    function getBaseAv() { return 10000 / computedStats.spd; }
+
+    function initBoss() {
+        const idx = parseInt(document.getElementById("bossSelect").value) || 0;
+        const template = BOSS_LIST[idx] || BOSS_LIST[0];
+        currentBoss = { ...template, hp: template.maxHp, toughness: template.maxToughness, isBroken: false };
+        totalDamage = 0;
+        totalActions = 0;
+        totalAvUsed = 0;
+        brokenTurns = 0;
+        currentAvToNextTurn = getBaseAv();
+
+        document.getElementById("bossTitle").innerText = `${currentBoss.name} (Lv.${currentBoss.level})`;
+        document.getElementById("bossModeTag").innerText = currentBoss.mode || "Endgame Boss";
+        document.getElementById("bossSpd").innerText = currentBoss.spd || 158.4;
+        document.getElementById("bossEffRes").innerText = `${currentBoss.effectRes || 40}%`;
+
+        // Hiển thị tag Điểm yếu và Kháng cao (40% - 60%)
+        const weakHtml = (currentBoss.weaknesses || []).map(w => `<span class="tag tag-weak">Yếu: ${w} (0%)</span>`);
+        const highResHtml = [];
+        if (currentBoss.elementalRes) {
+            Object.entries(currentBoss.elementalRes).forEach(([el, val]) => {
+                if (val >= 40) {
+                    highResHtml.push(`<span class="tag tag-res-high">Kháng ${el}: ${val}%</span>`);
+                }
+            });
+        }
+        document.getElementById("bossWeaknesses").innerHTML = [...weakHtml, ...highResHtml].join("");
+        document.getElementById("combatLog").innerHTML = `<div class="log-entry" style="color: var(--accent-gold);">--- Bắt đầu trận đấu với ${currentBoss.name} ---</div>`;
+        updateUI();
+    }
+
+    function applyActionAdvance(percent, sourceName) {
+        if (currentBoss.hp <= 0) return;
+        const baseAv = getBaseAv();
+        const avReduced = baseAv * (percent / 100);
+        const beforeAv = currentAvToNextTurn;
+        currentAvToNextTurn = Math.max(0, currentAvToNextTurn - avReduced);
+        const actualSaved = beforeAv - currentAvToNextTurn;
+
+        addLog(`<span class="aa-tag">[ƯU TIÊN HÀNH ĐỘNG +${percent}%]</span> <b>${sourceName}</b>: Kéo giảm <b>${actualSaved.toFixed(1)} AV</b> (Chờ lượt còn: <b>${currentAvToNextTurn.toFixed(1)} AV</b>).`);
+        updateUI();
+    }
+
+    function evaluateAvPerformance() {
+        const cycleBadge = document.getElementById("cycleBadge");
+        const progressFill = document.getElementById("avProgressBar");
+        const evalText = document.getElementById("avEvalText");
+
+        let currentCycle = 0, cycleLimit = 150, cycleStart = 0;
+        if (totalAvUsed > 150) {
+            currentCycle = Math.ceil((totalAvUsed - 150) / 100);
+            cycleStart = 150 + (currentCycle - 1) * 100;
+            cycleLimit = 150 + currentCycle * 100;
+        }
+
+        const avInCurrentCycle = totalAvUsed - cycleStart;
+        const maxCycleSpan = currentCycle === 0 ? 150 : 100;
+        progressFill.style.width = Math.min(100, (avInCurrentCycle / maxCycleSpan) * 100) + "%";
+        cycleBadge.innerText = `${currentCycle}-Cycle (${totalAvUsed.toFixed(1)} / ${cycleLimit} AV)`;
+
+        cycleBadge.style.background = currentCycle === 0 ? "#48bb78" : (currentCycle <= 2 ? "#ecc94b" : "#f56565");
+        cycleBadge.style.color = currentCycle <= 2 ? "#111" : "#fff";
+
+        const remainingAv = Math.max(0, cycleLimit - totalAvUsed);
+        if (currentBoss.hp <= 0) {
+            if (currentCycle === 0) {
+                evalText.innerHTML = `⭐ <b>XUẤT SẮC (0-CYCLE):</b> Hạ gục Boss chỉ với <b>${totalAvUsed.toFixed(1)} AV</b> (dư ${remainingAv.toFixed(1)} AV)!`;
+            } else if (currentCycle <= 2) {
+                evalText.innerHTML = `✅ <b>ĐẠT CHUẨN ENDGAME (${currentCycle}-Cycle):</b> Tiêu hao <b>${totalAvUsed.toFixed(1)} AV</b>.`;
+            } else {
+                evalText.innerHTML = `⚠️ <b>TỐN NHIỀU AV (${currentCycle}-Cycle):</b> Đã dùng <b>${totalAvUsed.toFixed(1)} AV</b>. Cần tối ưu thêm chỉ số hoặc kéo lượt.`;
+            }
+        } else {
+            evalText.innerHTML = `Với <b>${computedStats.spd.toFixed(1)} SPD</b>, bạn còn <b>${remainingAv.toFixed(1)} AV</b> trước khi kết thúc <b>${currentCycle}-Cycle</b>.`;
+        }
+    }
+
+    function updateUI() {
+        if (!currentBoss.maxHp) return;
+
+        // Cập nhật kháng của Boss đối với nguyên tố nhân vật đang chọn
+        const baseResPct = currentBoss.elementalRes?.[computedStats.element] ?? (currentBoss.weaknesses?.includes(computedStats.element) ? 0 : 20);
+        document.getElementById("bossCurrentElRes").innerText = `${baseResPct}%`;
+
+        document.getElementById("hpBar").style.width = Math.max(0, (currentBoss.hp / currentBoss.maxHp) * 100) + "%";
+        document.getElementById("hpText").innerText = `HP: ${Math.round(currentBoss.hp).toLocaleString()} / ${currentBoss.maxHp.toLocaleString()}`;
+
+        document.getElementById("toughnessBar").style.width = Math.max(0, (currentBoss.toughness / currentBoss.maxToughness) * 100) + "%";
+        document.getElementById("toughnessText").innerText = `Sức Bền: ${currentBoss.toughness} / ${currentBoss.maxToughness}`;
+
+        const nextAvStr = currentAvToNextTurn.toFixed(1);
+        document.getElementById("avCostBasic").innerText = `+${nextAvStr} AV`;
+        document.getElementById("avCostSkill").innerText = `+${nextAvStr} AV`;
+        document.getElementById("nextTurnAvDisplay").innerText = currentAvToNextTurn === 0 ? "0.0 AV (ĐẾN LƯỢT NGAY!)" : `${nextAvStr} AV`;
+
+        const statusEl = document.getElementById("bossStatus");
+        statusEl.innerText = currentBoss.isBroken ? "Trạng thái: ĐÃ PHÁ VỠ ĐIỂM YẾU (Nhận 100% sát thương)" : "Trạng thái: Bình thường (Giảm 10% sát thương nhận vào)";
+        statusEl.style.color = currentBoss.isBroken ? "#ffcf4b" : "#63b3ed";
+
+        document.getElementById("totalDmg").innerText = Math.round(totalDamage).toLocaleString();
+        document.getElementById("totalAv").innerText = `${totalAvUsed.toFixed(1)} AV`;
+        document.getElementById("actionCount").innerText = totalActions;
+        document.getElementById("dpav").innerText = totalAvUsed > 0 ? Math.round(totalDamage / totalAvUsed).toLocaleString() : Math.round(totalDamage).toLocaleString();
+
+        evaluateAvPerformance();
+    }
+
+    function attack(type) {
+        if (currentBoss.hp <= 0) {
+            alert("Boss đã bị tiêu diệt! Hãy bấm 'Hồi Sinh Boss' để tiếp tục test.");
+            return;
+        }
+
+        let avCost = 0;
+        const baseAv = getBaseAv();
+        if (type !== "ult") {
+            avCost = currentAvToNextTurn;
+            totalAvUsed += avCost;
+            currentAvToNextTurn = baseAv;
+        }
+
+        if (currentBoss.isBroken && type !== "ult") {
+            brokenTurns++;
+            if (brokenTurns > 2) {
+                currentBoss.isBroken = false;
+                currentBoss.toughness = currentBoss.maxToughness;
+                brokenTurns = 0;
+                addLog("Boss đã hồi phục thanh Sức Bền!", "dmg-normal");
+            }
+        }
+
+        const charLevel = 80;
+        let { atk, cr, cd, dmgBonus, defIgnore, be } = computedStats;
+        if (computedStats.relicSet === "valorous" && type === "ult") dmgBonus += 36;
+        if (computedStats.relicSet === "iron" && currentBoss.isBroken) defIgnore += 25;
+
+        let skillMult = 0, toughReduce = 0, skillName = "";
+        if (type === "basic") { skillMult = (parseFloat(document.getElementById("multBasic").value) || 100) / 100; toughReduce = 10; skillName = "Đánh Thường"; }
+        else if (type === "skill") { skillMult = (parseFloat(document.getElementById("multSkill").value) || 160) / 100; toughReduce = 20; skillName = "Chiến Kỹ"; }
+        else { skillMult = (parseFloat(document.getElementById("multUlt").value) || 372) / 100; toughReduce = 30; skillName = "Tuyệt Kỹ"; }
+
+        const baseDmg = atk * skillMult;
+        const isCrit = Math.random() * 100 < cr;
+        const critMult = isCrit ? (1 + cd / 100) : 1;
+        const dmgBonusMult = 1 + (dmgBonus / 100);
+        const totalDefShred = Math.min(100, defIgnore) / 100;
+        const defMult = (charLevel + 20) / ((currentBoss.level + 20) * (1 - totalDefShred) + charLevel + 20);
+
+        // Áp dụng bảng kháng nguyên tố riêng biệt của từng Boss (0%, 20%, 40%, 60%)
+        const hasWeakness = currentBoss.weaknesses?.includes(computedStats.element);
+        const baseResPct = currentBoss.elementalRes?.[computedStats.element] ?? (hasWeakness ? 0 : 20);
+        const resMult = 1 - ((baseResPct / 100) - (computedStats.resPen / 100));
+
+        const toughMult = currentBoss.isBroken ? 1.0 : 0.9;
+        let finalDamage = baseDmg * critMult * dmgBonusMult * defMult * resMult * toughMult;
+
+        let breakDmg = 0;
+        if (hasWeakness && !currentBoss.isBroken) {
+            currentBoss.toughness = Math.max(0, currentBoss.toughness - toughReduce);
+            if (currentBoss.toughness === 0) {
+                currentBoss.isBroken = true;
+                brokenTurns = 1;
+                const maxToughMult = 0.5 + (currentBoss.maxToughness / 40);
+                breakDmg = 3767.55 * maxToughMult * (1 + be / 100) * defMult * resMult;
+                finalDamage += breakDmg;
+            }
+        }
+
+        currentBoss.hp = Math.max(0, currentBoss.hp - finalDamage);
+        totalDamage += finalDamage;
+        totalActions++;
+
+        const critText = isCrit ? `<span class="dmg-crit">[BẠO KÍCH!]</span>` : `<span class="dmg-normal">[Thường]</span>`;
+        const avTag = type !== "ult" ? `<span class="av-tag">[+${avCost.toFixed(1)} AV]</span>` : `<span class="av-tag">[0 AV]</span>`;
+        let logMsg = `${avTag} <b>${skillName}</b> ${critText}: Gây <b>${Math.round(finalDamage).toLocaleString()}</b> ST.`;
+        if (breakDmg > 0) logMsg += ` <span class="dmg-break">(PHÁ VỠ: +${Math.round(breakDmg).toLocaleString()})</span>`;
+        addLog(logMsg);
+
+        if (type === "ult" && computedStats.relicSet === "eagle" && currentBoss.hp > 0) {
+            applyActionAdvance(25, "Bộ 4 Chim Ưng Ranh Giới");
+        }
+
+        if (currentBoss.hp === 0) {
+            addLog(`🏆 HẠ GỤC BOSS! Tổng AV tiêu hao: <b>${totalAvUsed.toFixed(1)} AV</b>.`, "dmg-crit");
+        }
+
+        updateUI();
+    }
+
+    function addLog(html, className = "") {
+        const logBox = document.getElementById("combatLog");
+        const entry = document.createElement("div");
+        entry.className = "log-entry " + className;
+        entry.innerHTML = html;
+        logBox.prepend(entry);
+    }
+
+    recalculateGear();
+    syncBossesFromRemote();
+</script>
+
+</body>
+</html>
