@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>HSR Team, Gear Sandbox & Endgame Boss Simulator</title>
+    <title>HSR Team, UID Showcase, Gear Sandbox & Boss Simulator</title>
     <style>
         :root {
             --bg-dark: #0f111a;
@@ -14,6 +14,7 @@
             --accent-purple: #b794f4;
             --accent-green: #48bb78;
             --accent-pink: #f687b3;
+            --accent-cyan: #38b2ac;
             --accent-red: #f56565;
             --text-main: #f0f2f8;
             --text-muted: #949bb8;
@@ -35,9 +36,9 @@
 
         .container {
             display: grid;
-            grid-template-columns: 1.18fr 1.28fr 1.04fr;
+            grid-template-columns: 1.2fr 1.26fr 1.04fr;
             gap: 14px;
-            max-width: 1600px;
+            max-width: 1620px;
             margin: 0 auto;
         }
 
@@ -72,7 +73,54 @@
             font-weight: bold;
         }
 
+        .badge-uid { background: var(--accent-cyan); color: #111; }
         .badge-leak { background: var(--accent-pink); color: #111; }
+
+        /* UID Import Box */
+        .uid-box {
+            background: #102027;
+            border: 1px solid var(--accent-cyan);
+            border-radius: 8px;
+            padding: 9px;
+            margin-bottom: 10px;
+        }
+
+        .uid-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .uid-status {
+            font-size: 11px;
+            color: #81e6d9;
+            margin-top: 4px;
+        }
+
+        .uid-chars-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 6px;
+        }
+
+        .uid-char-chip {
+            background: #1a3642;
+            border: 1px solid var(--accent-cyan);
+            color: #e6fffa;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .uid-char-chip:hover {
+            background: var(--accent-cyan);
+            color: #111;
+            font-weight: bold;
+        }
 
         .team-tabs {
             display: grid;
@@ -123,7 +171,7 @@
             background: #161326;
             border: 1px solid var(--accent-pink);
             border-radius: 8px;
-            padding: 9px;
+            padding: 8px;
             margin-bottom: 10px;
         }
 
@@ -131,16 +179,16 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 6px;
+            margin-bottom: 5px;
         }
 
-        .leak-header span { font-size: 11.5px; font-weight: bold; color: var(--accent-pink); }
+        .leak-header span { font-size: 11px; font-weight: bold; color: var(--accent-pink); }
 
         .leak-chips {
             display: flex;
             flex-wrap: wrap;
-            gap: 5px;
-            max-height: 76px;
+            gap: 4px;
+            max-height: 64px;
             overflow-y: auto;
         }
 
@@ -148,11 +196,10 @@
             background: #26203d;
             border: 1px solid #4c3d75;
             color: #f7fafc;
-            font-size: 11px;
-            padding: 3px 7px;
+            font-size: 10.5px;
+            padding: 2px 6px;
             border-radius: 4px;
             cursor: pointer;
-            transition: background 0.15s;
         }
 
         .leak-chip:hover { background: var(--accent-pink); color: #111; font-weight: bold; }
@@ -183,7 +230,7 @@
             background: #121420;
             border: 1px solid var(--accent-purple);
             border-radius: 8px;
-            padding: 9px;
+            padding: 8px;
             margin-top: 8px;
         }
 
@@ -269,8 +316,9 @@
         }
 
         button:hover { opacity: 0.9; }
+        .btn-uid { background: var(--accent-cyan); color: #111; padding: 5px 10px; white-space: nowrap; }
         .btn-sync { background: #2b6cb0; padding: 5px 10px; white-space: nowrap; }
-        .btn-leak-add { background: #805ad5; padding: 3px 8px; font-size: 10.5px; }
+        .btn-leak-add { background: #805ad5; padding: 2px 7px; font-size: 10px; }
         .btn-basic { background: #3b425c; }
         .btn-skill { background: #2b6cb0; }
         .btn-ult { background: #c58f2b; color: #111; }
@@ -312,28 +360,39 @@
 <body>
 
 <header>
-    <h1>HONKAI: STAR RAIL — TEAM, GEAR SANDBOX & BOSS SIMULATOR</h1>
+    <h1>HONKAI: STAR RAIL — UID SHOWCASE, TEAM & BOSS SIMULATOR</h1>
 </header>
 
 <div class="container">
-    <!-- CỘT 1: BẢNG NHÂN VẬT MỚI / LEAK & CẤU HÌNH ĐỘI HÌNH -->
+    <!-- CỘT 1: NHẬP UID, BẢNG LEAK & CẤU HÌNH ĐỘI HÌNH -->
     <div class="panel">
         <h2>
-            <span>1. Bảng Nhân Vật Mới & Leak</span>
-            <span class="badge badge-leak">LIVE + BETA/LEAK</span>
+            <span>1. Nhập UID Tài Khoản (Lấy Đồ Thật)</span>
+            <span class="badge badge-uid">MIHOMO API</span>
         </h2>
 
+        <!-- Khu vực nhập UID người chơi -->
+        <div class="uid-box">
+            <div style="font-size: 11px; color: #81e6d9; font-weight: bold;">
+                Nhập UID 9 chữ số để lấy nhân vật & chỉ số thật từ Hồ sơ game:
+            </div>
+            <div class="uid-row">
+                <input type="text" id="playerUidInput" maxlength="10" placeholder="Ví dụ: 800000001">
+                <button type="button" class="btn-uid" onclick="fetchPlayerByUid()">Lấy Dữ Liệu UID</button>
+            </div>
+            <div class="uid-status" id="uidStatus">Nhập UID và bấm nút để tải nhân vật trưng bày trên hồ sơ.</div>
+            <div class="uid-chars-list" id="uidCharsContainer"></div>
+        </div>
+
+        <!-- Bảng nhân vật mới & Leak -->
         <div class="leak-roster-box">
             <div class="leak-header">
-                <span>✨ Chọn nhanh để gán vào Slot đang mở:</span>
-                <button class="btn-leak-add" onclick="toggleCustomLeakForm()">+ Nhập Kit Leak Mới</button>
+                <span>✨ Nhân vật mới & Leak (Test đồ chưa có):</span>
+                <button type="button" class="btn-leak-add" onclick="toggleCustomLeakForm()">+ Nhập Kit Leak</button>
             </div>
             <div class="leak-chips" id="leakChipsContainer"></div>
 
             <div class="custom-leak-drawer" id="customLeakDrawer">
-                <div style="font-size: 11px; color: var(--accent-pink); font-weight: bold; margin-bottom: 5px;">
-                    Tạo Nhân Vật Leak Tùy Chỉnh (Lưu vào trình duyệt):
-                </div>
                 <div class="grid-3">
                     <div class="form-group">
                         <label>Tên Nhân Vật</label>
@@ -374,12 +433,13 @@
                         <input type="number" id="newLeakUlt" value="480">
                     </div>
                 </div>
-                <button class="btn-sync" style="width: 100%; background: var(--accent-pink); color: #111;" onclick="addCustomLeakCharacter()">
+                <button type="button" class="btn-sync" style="width: 100%; background: var(--accent-pink); color: #111;" onclick="addCustomLeakCharacter()">
                     Lưu & Gán Vào Slot Hiện Tại
                 </button>
             </div>
         </div>
 
+        <!-- Tabs 4 Thành Viên -->
         <div class="team-tabs" id="teamTabs">
             <div class="team-tab active" onclick="selectTeamSlot(0)">
                 <small>Slot 1 (DPS)</small>
@@ -530,16 +590,16 @@
     <!-- CỘT 2: THANH HÀNH ĐỘNG CHUNG & ĐIỀU KHIỂN TEAM -->
     <div class="panel">
         <h2>
-            <span>3. Đồng Bộ Dữ Liệu Game (Auto-Sync)</span>
+            <span>3. Đồng Bộ Dữ Liệu Boss (Auto-Sync)</span>
             <span class="badge" id="syncBadge">READY</span>
         </h2>
 
         <div class="sync-bar">
             <div class="sync-row">
                 <input type="text" id="bossFeedUrl" value="./bosses.json" placeholder="Link bosses.json">
-                <button class="btn-sync" onclick="syncAllGameData()">Đồng Bộ Boss & Leak</button>
+                <button type="button" class="btn-sync" onclick="syncAllGameData()">Đồng Bộ Boss</button>
             </div>
-            <div class="sync-status" id="syncStatus">Đã nạp bảng nhân vật mới & danh sách Boss Endgame.</div>
+            <div class="sync-status" id="syncStatus">Sẵn sàng chiến đấu.</div>
         </div>
 
         <div class="form-group">
@@ -587,18 +647,18 @@
         </div>
 
         <div class="actions">
-            <button class="btn-basic" onclick="executeTeamAction('basic')">Đánh Thường<br><small id="costBasic">+0.0 AV</small></button>
-            <button class="btn-skill" onclick="executeTeamAction('skill')">Chiến Kỹ<br><small id="costSkill">+0.0 AV</small></button>
-            <button class="btn-ult" onclick="executeTeamAction('ult')">Tuyệt Kỹ (Chen Lượt)<br><small>0 AV (Không trôi lượt)</small></button>
+            <button type="button" class="btn-basic" onclick="executeTeamAction('basic')">Đánh Thường<br><small id="costBasic">+0.0 AV</small></button>
+            <button type="button" class="btn-skill" onclick="executeTeamAction('skill')">Chiến Kỹ<br><small id="costSkill">+0.0 AV</small></button>
+            <button type="button" class="btn-ult" onclick="executeTeamAction('ult')">Tuyệt Kỹ (Chen Lượt)<br><small>0 AV (Không trôi lượt)</small></button>
         </div>
 
         <div class="advance-actions">
-            <button class="btn-aa-100" onclick="advanceTargetAlly(100, 'Sunday / Bronya')">Kéo 100% Mục Tiêu<br><small>Sunday / Bronya</small></button>
-            <button class="btn-aa-50" onclick="advanceTargetAlly(50, 'Sparkle / Hỗ trợ 50%')">Kéo 50% Mục Tiêu<br><small>Sparkle</small></button>
-            <button class="btn-aa-team" onclick="advanceWholeTeam(100, 'Robin Tuyệt Kỹ')">Kéo 100% Cả Team<br><small>Robin Ult</small></button>
+            <button type="button" class="btn-aa-100" onclick="advanceTargetAlly(100, 'Sunday / Bronya')">Kéo 100% Mục Tiêu<br><small>Sunday / Bronya</small></button>
+            <button type="button" class="btn-aa-50" onclick="advanceTargetAlly(50, 'Sparkle / Hỗ trợ 50%')">Kéo 50% Mục Tiêu<br><small>Sparkle</small></button>
+            <button type="button" class="btn-aa-team" onclick="advanceWholeTeam(100, 'Robin Tuyệt Kỹ')">Kéo 100% Cả Team<br><small>Robin Ult</small></button>
         </div>
 
-        <button class="btn-reset" onclick="initBoss()">Hồi Sinh Boss & Đặt Lại Trận Đấu</button>
+        <button type="button" class="btn-reset" onclick="initBoss()">Hồi Sinh Boss & Đặt Lại Trận Đấu</button>
     </div>
 
     <!-- CỘT 3: ĐÁNH GIÁ AV & TỶ TRỌNG SÁT THƯƠNG TEAM -->
@@ -712,6 +772,131 @@
     let currentBoss = {};
     let totalDamage = 0, totalActions = 0, totalAvUsed = 0, brokenTurns = 0;
 
+    // --- TÍNH NĂNG NHẬP UID NGƯỜI CHƠI (MIHOMO API) ---
+    async function fetchPlayerByUid() {
+        const uid = document.getElementById("playerUidInput").value.trim().replace(/\D/g, "");
+        const statusEl = document.getElementById("uidStatus");
+        const containerEl = document.getElementById("uidCharsContainer");
+
+        if (!uid || uid.length < 9) {
+            statusEl.style.color = "#f56565";
+            statusEl.innerText = "⚠️ Vui lòng nhập đúng mã UID gồm 9 chữ số.";
+            return;
+        }
+
+        statusEl.style.color = "#ecc94b";
+        statusEl.innerText = `⏳ Đang kết nối máy chủ lấy dữ liệu UID ${uid}...`;
+        containerEl.innerHTML = "";
+
+        const targetUrl = `https://mihomo.me{uid}?lang=vi`;
+        const proxyUrl = `https://corsproxy.io{encodeURIComponent(targetUrl)}`;
+
+        let data = null;
+        try {
+            const res = await fetch(targetUrl);
+            if (res.ok) data = await res.json();
+        } catch (e) {}
+
+        if (!data) {
+            try {
+                const resProxy = await fetch(proxyUrl);
+                if (resProxy.ok) data = await resProxy.json();
+            } catch (e) {}
+        }
+
+        if (!data || !data.characters || data.characters.length === 0) {
+            statusEl.style.color = "#f56565";
+            statusEl.innerText = "❌ Không lấy được dữ liệu (UID sai, hồ sơ đang ẩn hoặc API tạm bảo trì).";
+            return;
+        }
+
+        const playerName = data.player?.nickname || uid;
+        const playerLevel = data.player?.level || "?";
+        statusEl.style.color = "#48bb78";
+        statusEl.innerText = `✅ Tài khoản: ${playerName} (Cấp ${playerLevel}) — Bấm vào nhân vật để gán vào Slot đang mở:`;
+
+        data.characters.forEach((ch, idx) => {
+            // Cộng dồn chỉ số nền (attributes) + chỉ số cộng thêm từ di vật/nón (additions)
+            const statMap = {};
+            const allProps = [...(ch.attributes || []), ...(ch.additions || [])];
+            allProps.forEach(p => {
+                statMap[p.field] = (statMap[p.field] || 0) + (Number(p.value) || 0);
+            });
+
+            const elementId = ch.element?.id || "Physical";
+            const elemDmgField = `${elementId.toLowerCase()}_dmg`;
+
+            const finalAtk = Math.round(statMap.atk || 2500);
+            const finalHp = Math.round(statMap.hp || 3500);
+            const finalDef = Math.round(statMap.def || 1000);
+            const finalSpd = Number((statMap.spd || 100).toFixed(1));
+            const finalCr = Math.min(100, Number(((statMap.crit_rate || 0.05) * 100).toFixed(1)));
+            const finalCd = Number(((statMap.crit_dmg || 0.5) * 100).toFixed(1));
+            const finalDmgBonus = Number((((statMap[elemDmgField] || 0) + (statMap.all_dmg || 0)) * 100).toFixed(1));
+            const finalBe = Number(((statMap.break_dmg || 0) * 100).toFixed(1));
+
+            // Nhận diện chỉ số Scale chính của nhân vật
+            let scaleStat = "ATK";
+            let mainStatVal = finalAtk;
+            if (finalHp >= 5500 && finalAtk < 2200) {
+                scaleStat = "HP";
+                mainStatVal = finalHp;
+            } else if (finalDef >= 2800 && finalAtk < 2200) {
+                scaleStat = "DEF";
+                mainStatVal = finalDef;
+            }
+
+            const eidolon = ch.rank || 0;
+            const lcRank = ch.light_cone?.rank || 1;
+            const lcName = ch.light_cone?.name || "Không Nón";
+            const charKey = `uid_${uid}_${ch.id || idx}`;
+
+            CHAR_DATABASE[charKey] = {
+                name: `${ch.name} (E${eidolon}S${lcRank})`,
+                element: elementId,
+                scaleStat: scaleStat,
+                baseAtk: finalAtk,
+                baseHp: finalHp,
+                baseDef: finalDef,
+                baseSpd: finalSpd,
+                multBasic: scaleStat === "ATK" ? 100 : 50,
+                multSkill: 220,
+                multUlt: 420,
+                defaultCr: finalCr,
+                defaultCd: finalCd,
+                isUidImport: true,
+                exactStats: {
+                    name: `${ch.name} (E${eidolon})`,
+                    element: elementId,
+                    scaleStat: scaleStat,
+                    mainStatVal: mainStatVal,
+                    spd: finalSpd,
+                    cr: finalCr,
+                    cd: finalCd,
+                    dmgBonus: finalDmgBonus,
+                    be: finalBe,
+                    penShred: 20,
+                    multBasic: scaleStat === "ATK" ? 100 : 50,
+                    multSkill: 220,
+                    multUlt: 420
+                }
+            };
+
+            const chip = document.createElement("div");
+            chip.className = "uid-char-chip";
+            chip.title = `${ch.name} | ${lcName} (S${lcRank}) | SPD: ${finalSpd} | CR/CD: ${finalCr}%/${finalCd}%`;
+            chip.innerText = `${ch.name} E${eidolon} (${finalSpd} SPD)`;
+            chip.onclick = () => {
+                renderCharacterSelectors();
+                document.getElementById("charSelect").value = charKey;
+                saveSlotConfig();
+            };
+            containerEl.appendChild(chip);
+        });
+
+        renderCharacterSelectors();
+    }
+
     function loadCustomSavedLeaks() {
         try {
             const saved = localStorage.getItem("hsr_custom_leak_chars");
@@ -725,13 +910,14 @@
     function renderCharacterSelectors() {
         const select = document.getElementById("charSelect");
         const chipsContainer = document.getElementById("leakChipsContainer");
+        const prevVal = select.value;
         select.innerHTML = "";
         chipsContainer.innerHTML = "";
 
         Object.entries(CHAR_DATABASE).forEach(([key, c]) => {
             const opt = document.createElement("option");
             opt.value = key;
-            opt.innerText = `${c.name} (${c.element} - ${c.scaleStat || 'ATK'})`;
+            opt.innerText = `${c.name} (${c.element} - ${c.scaleStat || "ATK"})`;
             select.appendChild(opt);
 
             if (c.isLeak) {
@@ -745,6 +931,10 @@
                 chipsContainer.appendChild(chip);
             }
         });
+
+        if (prevVal && CHAR_DATABASE[prevVal]) {
+            select.value = prevVal;
+        }
     }
 
     function toggleCustomLeakForm() {
@@ -795,13 +985,26 @@
 
     function computeSlotStats(slot) {
         const base = CHAR_DATABASE[slot.charKey] || Object.values(CHAR_DATABASE)[0];
-        const scaleType = base.scaleStat || "ATK";
         const teamFlat = parseFloat(document.getElementById("teamBuffFlat").value) || 0;
         const teamCd = parseFloat(document.getElementById("teamBuffCd").value) || 0;
         const teamDmg = parseFloat(document.getElementById("teamBuffDmg").value) || 0;
         const teamPenShred = parseFloat(document.getElementById("teamBuffPenShred").value) || 0;
 
+        // Nếu nhân vật được tải trực tiếp từ UID tài khoản: giữ nguyên chỉ số thật + cộng buff đội hình
+        if (base.isUidImport && base.exactStats) {
+            slot.stats = {
+                ...base.exactStats,
+                mainStatVal: base.exactStats.mainStatVal + teamFlat,
+                cd: base.exactStats.cd + teamCd,
+                dmgBonus: base.exactStats.dmgBonus + teamDmg,
+                penShred: teamPenShred
+            };
+            return;
+        }
+
+        const scaleType = base.scaleStat || "ATK";
         let mainVal = 0;
+
         if (scaleType === "HP") {
             const baseHpTotal = (base.baseHp || 1350) + (slot.lc === "sig_s1" || slot.lc === "sig_s5" ? 1270 : 1058);
             let pctHp = 28 + (slot.lc === "sig_s5" ? 30 : 0);
@@ -872,178 +1075,4 @@
             multBasic: base.multBasic,
             multSkill: base.multSkill,
             multUlt: base.multUlt
-        };
-    }
-
-    function recalculateAllSlots() {
-        teamSlots.forEach((slot, idx) => {
-            computeSlotStats(slot);
-            document.getElementById(`tabName${idx}`).innerText = slot.stats.name;
-            if (totalActions === 0) slot.currentAv = 10000 / slot.stats.spd;
-        });
-        renderSlotPreview();
-        renderActionQueue();
-        updateActionPreview();
-    }
-
-    function selectTeamSlot(index) {
-        activeTabIndex = index;
-        document.querySelectorAll(".team-tab").forEach((el, i) => el.classList.toggle("active", i === index));
-        const slot = teamSlots[index];
-        document.getElementById("charSelect").value = slot.charKey;
-        document.getElementById("lcSelect").value = slot.lc;
-        document.getElementById("relicSet").value = slot.relic;
-        document.getElementById("planarSet").value = slot.planar;
-        document.getElementById("mainBody").value = slot.body;
-        document.getElementById("mainFeet").value = slot.feet;
-        document.getElementById("mainSphere").value = slot.sphere;
-        document.getElementById("mainRope").value = slot.rope;
-        document.getElementById("subCr").value = slot.subCr;
-        document.getElementById("subCd").value = slot.subCd;
-        document.getElementById("subSpd").value = slot.subSpd;
-        renderSlotPreview();
-    }
-
-    function saveSlotConfig() {
-        const slot = teamSlots[activeTabIndex];
-        slot.charKey = document.getElementById("charSelect").value;
-        slot.lc = document.getElementById("lcSelect").value;
-        slot.relic = document.getElementById("relicSet").value;
-        slot.planar = document.getElementById("planarSet").value;
-        slot.body = document.getElementById("mainBody").value;
-        slot.feet = document.getElementById("mainFeet").value;
-        slot.sphere = document.getElementById("mainSphere").value;
-        slot.rope = document.getElementById("mainRope").value;
-        slot.subCr = parseFloat(document.getElementById("subCr").value) || 0;
-        slot.subCd = parseFloat(document.getElementById("subCd").value) || 0;
-        slot.subSpd = parseFloat(document.getElementById("subSpd").value) || 0;
-        recalculateAllSlots();
-    }
-
-    function renderSlotPreview() {
-        const s = teamSlots[activeTabIndex].stats;
-        document.getElementById("slotStatsHeader").innerText = `Chỉ Số Thực Chiến — Slot ${activeTabIndex + 1} (${s.name}):`;
-        document.getElementById("dispMainStatLabel").innerText = `${s.scaleStat}:`;
-        document.getElementById("dispMainStatVal").innerText = Math.round(s.mainStatVal).toLocaleString();
-        document.getElementById("dispSpd").innerText = s.spd.toFixed(1);
-        document.getElementById("dispCr").innerText = s.cr.toFixed(1) + "%";
-        document.getElementById("dispCd").innerText = s.cd.toFixed(1) + "%";
-        document.getElementById("dispDmg").innerText = s.dmgBonus.toFixed(1) + "%";
-        document.getElementById("dispBe").innerText = s.be.toFixed(1) + "%";
-    }
-
-    function renderActionQueue() {
-        const queueEl = document.getElementById("actionQueueList");
-        const actorSelect = document.getElementById("activeActorSelect");
-        const targetSelect = document.getElementById("targetAllySelect");
-
-        let minAv = Infinity, nextIdx = 0;
-        teamSlots.forEach((slot, idx) => {
-            if (slot.currentAv < minAv) { minAv = slot.currentAv; nextIdx = idx; }
-        });
-
-        queueEl.innerHTML = "";
-        actorSelect.innerHTML = "";
-        const prevTarget = targetSelect.value;
-        targetSelect.innerHTML = "";
-
-        teamSlots.forEach((slot, idx) => {
-            const isNext = idx === nextIdx;
-            const div = document.createElement("div");
-            div.className = "queue-item" + (isNext ? " next-turn" : "");
-            div.onclick = () => {
-                document.getElementById("activeActorSelect").value = idx;
-                updateActionPreview();
-            };
-            div.innerHTML = `
-                <div class="q-name">${idx + 1}. ${slot.stats.name}</div>
-                <div class="q-av">${slot.currentAv === 0 ? "0.0 AV (ĐẾN LƯỢT)" : slot.currentAv.toFixed(1) + " AV"}</div>
-            `;
-            queueEl.appendChild(div);
-
-            const optActor = document.createElement("option");
-            optActor.value = idx;
-            optActor.innerText = `Slot ${idx + 1}: ${slot.stats.name} (${slot.currentAv.toFixed(1)} AV)`;
-            actorSelect.appendChild(optActor);
-
-            const optTarget = document.createElement("option");
-            optTarget.value = idx;
-            optTarget.innerText = `Slot ${idx + 1}: ${slot.stats.name}`;
-            targetSelect.appendChild(optTarget);
-        });
-
-        actorSelect.value = nextIdx;
-        if (prevTarget !== "") targetSelect.value = prevTarget;
-        updateActionPreview();
-    }
-
-    function updateActionPreview() {
-        const actorIdx = parseInt(document.getElementById("activeActorSelect").value) || 0;
-        const slot = teamSlots[actorIdx];
-        if (!slot) return;
-
-        document.getElementById("costBasic").innerText = `+${slot.currentAv.toFixed(1)} AV`;
-        document.getElementById("costSkill").innerText = `+${slot.currentAv.toFixed(1)} AV`;
-
-        if (currentBoss.maxHp) {
-            const baseResPct = currentBoss.elementalRes?.[slot.stats.element] ?? (currentBoss.weaknesses?.includes(slot.stats.element) ? 0 : 20);
-            document.getElementById("bossCurrentElRes").innerText = `${baseResPct}% (${slot.stats.element})`;
-        }
-    }
-
-    function advanceTargetAlly(percent, sourceName) {
-        if (currentBoss.hp <= 0) return;
-        const targetIdx = parseInt(document.getElementById("targetAllySelect").value) || 0;
-        const target = teamSlots[targetIdx];
-        const baseAv = 10000 / target.stats.spd;
-        const saved = Math.min(target.currentAv, baseAv * (percent / 100));
-        target.currentAv = Math.max(0, target.currentAv - saved);
-
-        addLog(`<span class="aa-tag">[KÉO LƯỢT +${percent}%]</span> <b>${sourceName}</b> kéo <b>${target.stats.name}</b> giảm <b>${saved.toFixed(1)} AV</b> (Còn: <b>${target.currentAv.toFixed(1)} AV</b>).`);
-        renderActionQueue();
-    }
-
-    function advanceWholeTeam(percent, sourceName) {
-        if (currentBoss.hp <= 0) return;
-        teamSlots.forEach(slot => {
-            const baseAv = 10000 / slot.stats.spd;
-            slot.currentAv = Math.max(0, slot.currentAv - baseAv * (percent / 100));
-        });
-        addLog(`<span class="aa-tag">[KÉO CẢ TEAM +${percent}%]</span> <b>${sourceName}</b> đẩy toàn bộ đội hình lên đầu thanh hành động!`);
-        renderActionQueue();
-    }
-
-    function executeTeamAction(type) {
-        if (currentBoss.hp <= 0) {
-            alert("Boss đã bị hạ gục! Hãy bấm 'Hồi Sinh Boss' để test lại.");
-            return;
-        }
-
-        const actorIdx = parseInt(document.getElementById("activeActorSelect").value) || 0;
-        const actor = teamSlots[actorIdx];
-        const s = actor.stats;
-        let avElapsed = 0;
-
-        if (type !== "ult") {
-            avElapsed = actor.currentAv;
-            totalAvUsed += avElapsed;
-
-            teamSlots.forEach((slot, idx) => {
-                if (idx === actorIdx) slot.currentAv = 10000 / slot.stats.spd;
-                else slot.currentAv = Math.max(0, slot.currentAv - avElapsed);
-            });
-
-            if (currentBoss.isBroken) {
-                brokenTurns++;
-                if (brokenTurns > 3) {
-                    currentBoss.isBroken = false;
-                    currentBoss.toughness = currentBoss.maxToughness;
-                    brokenTurns = 0;
-                    addLog("Boss đã hồi phục thanh Sức Bền!", "dmg-normal");
-                }
-            }
-        }
-
-        let skillMult = 0, toughReduce = 0, skillName = "";
-        if (type === "basic") { skillMult = s.multBasic / 100; toughReduce = 10; skillName = "Đánh Thường"; }
-        else if (type === "skill") { skillMult = s.multSkill / 100; toughReduce = 20
+        
