@@ -76,7 +76,6 @@
         .badge-uid { background: var(--accent-cyan); color: #111; }
         .badge-leak { background: var(--accent-pink); color: #111; }
 
-        /* UID Import Box */
         .uid-box {
             background: #102027;
             border: 1px solid var(--accent-cyan);
@@ -188,7 +187,7 @@
             display: flex;
             flex-wrap: wrap;
             gap: 4px;
-            max-height: 64px;
+            max-height: 68px;
             overflow-y: auto;
         }
 
@@ -197,7 +196,7 @@
             border: 1px solid #4c3d75;
             color: #f7fafc;
             font-size: 10.5px;
-            padding: 2px 6px;
+            padding: 3px 7px;
             border-radius: 4px;
             cursor: pointer;
         }
@@ -318,7 +317,7 @@
         button:hover { opacity: 0.9; }
         .btn-uid { background: var(--accent-cyan); color: #111; padding: 5px 10px; white-space: nowrap; }
         .btn-sync { background: #2b6cb0; padding: 5px 10px; white-space: nowrap; }
-        .btn-leak-add { background: #805ad5; padding: 2px 7px; font-size: 10px; }
+        .btn-leak-add { background: #805ad5; padding: 3px 8px; font-size: 10px; }
         .btn-basic { background: #3b425c; }
         .btn-skill { background: #2b6cb0; }
         .btn-ult { background: #c58f2b; color: #111; }
@@ -371,7 +370,6 @@
             <span class="badge badge-uid">MIHOMO API</span>
         </h2>
 
-        <!-- Khu vực nhập UID người chơi -->
         <div class="uid-box">
             <div style="font-size: 11px; color: #81e6d9; font-weight: bold;">
                 Nhập UID 9 chữ số để lấy nhân vật & chỉ số thật từ Hồ sơ game:
@@ -384,7 +382,6 @@
             <div class="uid-chars-list" id="uidCharsContainer"></div>
         </div>
 
-        <!-- Bảng nhân vật mới & Leak -->
         <div class="leak-roster-box">
             <div class="leak-header">
                 <span>✨ Nhân vật mới & Leak (Test đồ chưa có):</span>
@@ -439,7 +436,6 @@
             </div>
         </div>
 
-        <!-- Tabs 4 Thành Viên -->
         <div class="team-tabs" id="teamTabs">
             <div class="team-tab active" onclick="selectTeamSlot(0)">
                 <small>Slot 1 (DPS)</small>
@@ -772,7 +768,6 @@
     let currentBoss = {};
     let totalDamage = 0, totalActions = 0, totalAvUsed = 0, brokenTurns = 0;
 
-    // --- TÍNH NĂNG NHẬP UID NGƯỜI CHƠI (MIHOMO API) ---
     async function fetchPlayerByUid() {
         const uid = document.getElementById("playerUidInput").value.trim().replace(/\D/g, "");
         const statusEl = document.getElementById("uidStatus");
@@ -816,7 +811,6 @@
         statusEl.innerText = `✅ Tài khoản: ${playerName} (Cấp ${playerLevel}) — Bấm vào nhân vật để gán vào Slot đang mở:`;
 
         data.characters.forEach((ch, idx) => {
-            // Cộng dồn chỉ số nền (attributes) + chỉ số cộng thêm từ di vật/nón (additions)
             const statMap = {};
             const allProps = [...(ch.attributes || []), ...(ch.additions || [])];
             allProps.forEach(p => {
@@ -835,7 +829,6 @@
             const finalDmgBonus = Number((((statMap[elemDmgField] || 0) + (statMap.all_dmg || 0)) * 100).toFixed(1));
             const finalBe = Number(((statMap.break_dmg || 0) * 100).toFixed(1));
 
-            // Nhận diện chỉ số Scale chính của nhân vật
             let scaleStat = "ATK";
             let mainStatVal = finalAtk;
             if (finalHp >= 5500 && finalAtk < 2200) {
@@ -990,7 +983,6 @@
         const teamDmg = parseFloat(document.getElementById("teamBuffDmg").value) || 0;
         const teamPenShred = parseFloat(document.getElementById("teamBuffPenShred").value) || 0;
 
-        // Nếu nhân vật được tải trực tiếp từ UID tài khoản: giữ nguyên chỉ số thật + cộng buff đội hình
         if (base.isUidImport && base.exactStats) {
             slot.stats = {
                 ...base.exactStats,
@@ -1075,4 +1067,21 @@
             multBasic: base.multBasic,
             multSkill: base.multSkill,
             multUlt: base.multUlt
-        
+        };
+    }
+
+    function recalculateAllSlots() {
+        teamSlots.forEach((slot, idx) => {
+            computeSlotStats(slot);
+            document.getElementById(`tabName${idx}`).innerText = slot.stats.name;
+            if (totalActions === 0) slot.currentAv = 10000 / slot.stats.spd;
+        });
+        renderSlotPreview();
+        renderActionQueue();
+        updateActionPreview();
+    }
+
+    function selectTeamSlot(index) {
+        activeTabIndex = index;
+        document.querySelectorAll(".team-tab").forEach((el, i) => el.classList.toggle("active", i === index));
+        const slot = teamSlots[index
